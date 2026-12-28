@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="app-version" content="eeb580715a57">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Heidi's drinks</title>
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Heidi's">
+<meta name="theme-color" content="#0b3a22">
+<style>
+:root { --bg:#0b3a22; --card:#0a2817; --line:#f2b90c; --txt:#fffbea; --mut:#cfe0c4; --acc:#f7c600; --ok:#f7c600; --bad:#c8201e; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:-apple-system, "Segoe UI", Roboto, sans-serif; background:repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 28px, transparent 28px 56px), repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 28px, transparent 28px 56px), #0b3a22; color:var(--txt);
+         min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:16px 14px 28px; }
+  .banner { width:100%; max-width:230px; height:auto; padding:10px 16px; border-radius:18px; background:#fffbea; border:3px solid var(--acc); box-shadow:0 6px 18px rgba(0,0,0,.45); display:block; margin-bottom:10px; }
+  .sub, #status, .row label, #pickcount, .hint { text-shadow:0 1px 3px rgba(0,0,0,.9); }
+  h1 { font-size:20px; margin:4px 0 2px; letter-spacing:.5px; }
+  .sub { color:var(--mut); font-size:13px; margin-bottom:8px; text-align:center; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-bottom:10px; max-width:520px; }
+  .chip { border:1px solid #3d7350; background:rgba(21,17,16,.6); background:transparent; color:var(--txt); border-radius:999px; padding:6px 12px; font-size:13px; cursor:pointer; }
+  .chip.on { background:var(--acc); border-color:var(--acc); color:#0a2817; font-weight:700; }
+  .row { display:flex; gap:8px; align-items:center; justify-content:center; margin-bottom:12px; font-size:13px; color:var(--mut); flex-wrap:wrap; }
+  .row button { border:1px solid #3d7350; background:var(--card); color:var(--txt); border-radius:10px; padding:6px 10px; font-size:13px; cursor:pointer; }
+  .bar { width:100%; max-width:520px; height:6px; background:#1d5a37; border-radius:3px; overflow:hidden; margin-bottom:14px; }
+  .bar i { display:block; height:100%; background:var(--ok); width:0; transition:width .3s; }
+  .scene { width:100%; max-width:520px; perspective:1200px; }
+  .card { position:relative; width:100%; min-height:300px; transform-style:preserve-3d; transition:transform .45s; cursor:pointer; }
+  .card.flip { transform:rotateY(180deg); }
+  .face { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; background:var(--card);
+          border:3px solid var(--line); border-radius:20px; box-shadow:0 6px 18px rgba(0,0,0,.45); padding:22px 20px; display:flex; flex-direction:column; }
+  .back { transform:rotateY(180deg); overflow:auto; }
+  .cat { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:var(--acc); margin-bottom:8px; }
+  .front .big { flex:1; display:flex; align-items:center; justify-content:center; text-align:center; font-size:32px; font-weight:700; line-height:1.2; }
+  .front .ask { text-align:center; color:var(--mut); font-size:13px; }
+  .front ul { margin:auto 0; padding-left:20px; font-size:18px; line-height:1.6; }
+  .back h2 { margin:0 0 8px; font-size:21px; }
+  .back ul { margin:0 0 10px; padding-left:20px; font-size:16px; line-height:1.4; }
+  .back { scrollbar-width:thin; scrollbar-color:#f2b90c transparent; }
+  .kv { font-size:15px; margin:4px 0; } .kv b { color:var(--mut); font-weight:500; display:inline-block; min-width:78px; }
+  .note { font-size:13px; color:var(--mut); margin-top:8px; font-style:italic; }
+  .btns { display:flex; gap:10px; width:100%; max-width:520px; margin-top:14px; }
+  .btns button { flex:1; border:0; border-radius:14px; padding:15px 8px; font-size:16px; font-weight:600; cursor:pointer; }
+  .again { background:var(--bad); color:#fff6e0; } .know { background:var(--ok); color:#0a2817; }
+  .done { text-align:center; padding:40px 10px; } .done h2 { font-size:26px; margin:0 0 8px; }
+  .done button { margin-top:18px; border:0; border-radius:14px; padding:14px 22px; font-size:16px; font-weight:600; background:var(--acc); color:#0a2817; cursor:pointer; }
+  .pick { width:100%; max-width:520px; background:var(--card); border:3px solid var(--line); border-radius:16px; padding:12px 14px; margin-bottom:12px; }
+  .pbtns { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
+  .pbtns button, .pdone { border:1px solid #3d7350; background:#12482a; color:var(--txt); border-radius:10px; padding:7px 10px; font-size:13px; cursor:pointer; }
+  .pdone { width:100%; margin-top:12px; padding:12px; font-size:15px; font-weight:700; background:var(--acc); color:#0a2817; border:0; }
+  .pcat { margin-top:10px; }
+  .phead { display:block; color:var(--acc); font-weight:700; text-transform:uppercase; letter-spacing:1px; font-size:13px; padding:6px 0; border-bottom:1px solid #1d5a37; }
+  .pitem { display:flex; align-items:center; gap:10px; padding:8px 2px; font-size:16px; border-bottom:1px solid #174a2d; }
+  .pick input { width:20px; height:20px; accent-color:#f7c600; }
+  .hint { color:var(--mut); font-size:12px; margin-top:14px; text-align:center; }
+  /* Login, admin and dialog */
+  .top { position:absolute; top:10px; right:10px; z-index:20; display:flex; gap:6px; align-items:center; }
+  .top span { font-size:12px; color:var(--mut); text-shadow:0 1px 3px rgba(0,0,0,.9); }
+  @media (max-width:560px) { .top span { display:none; } }
+  .pill { padding:6px 12px; border-radius:999px; border:1px solid var(--acc); background:#062013cc; color:var(--acc); font:600 13px system-ui, sans-serif; cursor:pointer; }
+  [hidden] { display:none !important; }   /* login page and quiz never show together */
+  #app { width:100%; display:flex; flex-direction:column; align-items:center; }
+  .login { width:100%; max-width:340px; text-align:center; margin-top:8px; }
+  .login label { display:block; text-align:left; font-size:14px; margin:12px 0 6px; color:var(--mut); }
+  .login input, .edit input, .edit textarea { width:100%; padding:12px 13px; font-size:16px; border-radius:12px; border:2px solid #3d7350; background:#062013; color:var(--txt); outline:none; font-family:inherit; }
+  .login input:focus, .edit input:focus, .edit textarea:focus { border-color:var(--acc); }
+  .login button[type=submit] { width:100%; margin-top:18px; padding:14px; font-size:17px; font-weight:700; border:0; border-radius:14px; background:var(--acc); color:#0a2817; cursor:pointer; }
+  .err { min-height:20px; margin-top:10px; color:#ff6b5a; font-size:15px; text-shadow:0 1px 3px rgba(0,0,0,.9); }
+  .editbtn { margin-top:auto; align-self:flex-end; border:1px solid var(--acc); background:transparent; color:var(--acc); border-radius:10px; padding:6px 12px; font-size:13px; cursor:pointer; }
+  dialog.edit { width:min(520px, 94vw); max-height:92vh; overflow:auto; background:var(--card); color:var(--txt); border:3px solid var(--line); border-radius:18px; padding:16px; }
+  dialog.edit::backdrop { background:rgba(0,0,0,.65); }
+  .edit h2 { margin:0 0 6px; font-size:20px; }
+  .edit label { display:block; font-size:13px; color:var(--mut); margin:10px 0 4px; }
+  .edit textarea { min-height:130px; resize:vertical; }
+  .edit .check { display:flex; gap:8px; align-items:center; font-size:15px; color:var(--txt); margin-top:12px; }
+  .edit .check input { width:20px; height:20px; accent-color:#f7c600; }
+  .edit .acts { display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; }
+  .edit .acts button { flex:1; border:0; border-radius:12px; padding:12px; font-size:15px; font-weight:700; cursor:pointer; }
+  .edit .save { background:var(--acc); color:#0a2817; }
+  .edit .cancel { background:#12482a; color:var(--txt); border:1px solid #3d7350 !important; }
+  .edit .del { background:var(--bad); color:#fff6e0; }
+  .pitem .plab { display:flex; align-items:center; gap:10px; flex:1; cursor:pointer; }
+  .pdel { margin-left:auto; flex:none; border:1px solid var(--bad); background:transparent; color:#ff8a7a; border-radius:9px; padding:4px 10px; font-size:13px; cursor:pointer; }
+  .pdel.armed { background:var(--bad); color:#fff6e0; }
+  .perr { flex-basis:100%; font-size:12px; color:#ff6b5a; }
+  .pitem { flex-wrap:wrap; }
+  .undo { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:30; display:flex; gap:12px; align-items:center; max-width:92vw; padding:10px 14px; border-radius:14px; background:#0a2817; border:2px solid var(--acc); color:var(--txt); font-size:15px; box-shadow:0 6px 20px rgba(0,0,0,.6); }
+  .undo span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .undo button { flex:none; border:0; border-radius:10px; padding:8px 14px; font-weight:700; background:var(--acc); color:#0a2817; cursor:pointer; }
+  .tag { display:inline-block; vertical-align:middle; margin-left:8px; padding:2px 8px; border-radius:999px; font:700 11px system-ui, sans-serif; letter-spacing:.04em; text-transform:uppercase; background:var(--acc); color:#0a2817; }
+  .tag.chg { background:transparent; color:var(--acc); border:1px solid var(--acc); }
+  .big .tag, h2 .tag { font-size:12px; }
+  /* Clearer buttons and layout */
+  h1 { font-size:22px; margin:6px 0 4px; text-shadow:0 2px 6px rgba(0,0,0,.8); }
+  .sub { max-width:420px; margin-bottom:14px; line-height:1.4; }
+  .panel { width:100%; max-width:520px; background:rgba(5,26,15,.78); border:1px solid rgba(247,198,0,.28); border-radius:18px;
+           padding:14px; margin-bottom:16px; box-shadow:0 8px 22px rgba(0,0,0,.45); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); }
+  .panel .chips { margin:0 auto 14px; gap:8px; }
+  .chip { background:#0f3a22; border:1.5px solid #4f8a5f; color:var(--txt); padding:8px 14px; font-size:14px; font-weight:600; min-height:38px;
+          box-shadow:0 2px 4px rgba(0,0,0,.4); transition:background .15s, border-color .15s, transform .1s; }
+  .chip:hover { border-color:var(--acc); }
+  .chip:active, .ctl:active, .btns button:active, .pdone:active { transform:scale(.97); }
+  .chip.on { background:var(--acc); border-color:var(--acc); color:#0a2817; box-shadow:0 2px 10px rgba(247,198,0,.35); }
+  .ctrls { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .ctl { display:flex; align-items:center; justify-content:center; gap:9px; min-height:52px; padding:8px 12px; border-radius:14px; cursor:pointer;
+         background:#12482a; border:1.5px solid #4f8a5f; color:var(--txt); font:700 15px -apple-system, "Segoe UI", Roboto, sans-serif;
+         box-shadow:0 3px 0 #04170d, 0 4px 10px rgba(0,0,0,.35); transition:border-color .15s, transform .1s; }
+  .ctl:hover { border-color:var(--acc); }
+  .ctl svg, .btns svg { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+  .ctl svg { color:var(--acc); }
+  .ctl-t { display:flex; flex-direction:column; align-items:flex-start; line-height:1.15; }
+  .ctl small { font-size:12px; font-weight:500; color:var(--mut); }
+  .ctl.add { width:100%; margin-top:10px; border-color:var(--acc); color:var(--acc); }
+  .switch { display:flex; align-items:center; gap:12px; margin-top:12px; padding:10px 12px; border-radius:12px; background:rgba(255,255,255,.04);
+            cursor:pointer; color:var(--txt); font-size:15px; font-weight:600; text-shadow:none; }
+  .switch small { display:block; font-size:12px; font-weight:400; color:var(--mut); }
+  .switch input { position:absolute; opacity:0; pointer-events:none; }
+  .sw { flex:none; position:relative; width:46px; height:28px; border-radius:999px; background:#1d5a37; border:1.5px solid #4f8a5f; transition:background .2s, border-color .2s; }
+  .sw::after { content:""; position:absolute; top:2px; left:2px; width:21px; height:21px; border-radius:50%; background:#fff6e0; box-shadow:0 1px 3px rgba(0,0,0,.5); transition:transform .2s; }
+  .switch input:checked + .sw { background:var(--acc); border-color:var(--acc); }
+  .switch input:checked + .sw::after { transform:translateX(18px); background:#0a2817; }
+  .switch input:focus-visible + .sw { outline:2px solid var(--acc); outline-offset:2px; }
+  .prog { width:100%; max-width:520px; margin-bottom:12px; }
+  .status { text-align:center; font-size:14px; font-weight:600; color:var(--txt); margin-bottom:7px; text-shadow:0 1px 3px rgba(0,0,0,.9); min-height:18px; }
+  .bar { height:10px; margin:0; border-radius:999px; background:rgba(5,26,15,.75); border:1px solid rgba(247,198,0,.3); }
+  .bar i { border-radius:999px; }
+  .btns { gap:12px; margin-top:16px; }
+  .btns button { display:flex; align-items:center; justify-content:center; gap:8px; min-height:58px; font-size:17px; font-weight:700; border-radius:16px; transition:transform .1s; }
+  .again { box-shadow:0 4px 0 #7d1210, 0 6px 14px rgba(0,0,0,.4); }
+  .know { box-shadow:0 4px 0 #a88600, 0 6px 14px rgba(0,0,0,.4); }
+  .pick { border-width:2px; }
+  .pbtns button { min-height:38px; padding:8px 12px; font-size:14px; font-weight:600; }
+  .pdone { min-height:50px; font-size:16px; }
+  @media (hover:none) and (pointer:coarse) { .hint { display:none; } }
+  /* Dyst en kollega */
+  .induel .banner { max-width:110px; border-radius:12px; margin-bottom:4px; }
+  .induel h1 { font-size:18px; margin-bottom:10px; }
+  .ctl.duelbtn { width:100%; margin-top:10px; background:linear-gradient(#7a1917, #5c1210); border-color:var(--line); }
+  .ctl.duelbtn svg { color:#ff8a7a; }
+  .duel { width:100%; max-width:520px; display:flex; flex-direction:column; gap:12px; }
+  .dbox { background:rgba(5,26,15,.85); border:1px solid rgba(247,198,0,.28); border-radius:18px; padding:16px; box-shadow:0 8px 22px rgba(0,0,0,.45); }
+  .dbox h2 { margin:0 0 6px; font-size:21px; } .dbox p { margin:6px 0; color:var(--mut); font-size:14px; line-height:1.4; }
+  .duel label.f { display:block; font-size:13px; color:var(--mut); margin:12px 0 5px; }
+  .duel input.t { width:100%; padding:12px 13px; font-size:17px; border-radius:12px; border:2px solid #3d7350; background:#062013; color:var(--txt); outline:none; font-family:inherit; }
+  .duel input.t:focus { border-color:var(--acc); }
+  .duel input.code { font-size:28px; letter-spacing:10px; text-align:center; font-weight:700; }
+  .dbtn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:52px; margin-top:12px; border:0; border-radius:14px; cursor:pointer;
+          font:700 16px -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--acc); color:#0a2817; box-shadow:0 4px 0 #a88600, 0 6px 14px rgba(0,0,0,.4); }
+  .dbtn.sec { background:#12482a; color:var(--txt); border:1.5px solid #4f8a5f; box-shadow:0 3px 0 #04170d; }
+  .dbtn.red { background:var(--bad); color:#fff6e0; box-shadow:0 4px 0 #7d1210, 0 6px 14px rgba(0,0,0,.4); }
+  .dbtn:disabled { opacity:.45; cursor:default; }
+  .dbtn:active:not(:disabled) { transform:scale(.97); }
+  .derr { min-height:18px; margin-top:8px; color:#ff6b5a; font-size:14px; }
+  .or { text-align:center; color:var(--mut); font-size:13px; margin:14px 0 2px; }
+  .bigcode { font-size:46px; font-weight:800; letter-spacing:12px; text-align:center; color:var(--acc); margin:6px 0 2px; text-shadow:0 2px 10px rgba(247,198,0,.3); }
+  .players { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  .pl { background:#0f3a22; border:1.5px solid #4f8a5f; border-radius:14px; padding:10px; text-align:center; }
+  .pl small { display:block; color:var(--mut); font-size:12px; } .pl b { font-size:16px; word-break:break-word; }
+  .pl.wait b { color:var(--mut); font-weight:500; }
+  .dchips { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .dchips .chip:disabled { opacity:.4; cursor:default; }
+  .dhead { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:14px; font-weight:600; text-shadow:0 1px 3px rgba(0,0,0,.9); }
+  .dhead .opp { color:var(--mut); font-weight:500; text-align:right; }
+  .timer { height:8px; border-radius:999px; background:rgba(5,26,15,.75); border:1px solid rgba(247,198,0,.3); overflow:hidden; }
+  .timer i { display:block; height:100%; background:var(--acc); width:100%; }
+  .timer.low i { background:var(--bad); }
+  .qcard { background:var(--card); border:3px solid var(--line); border-radius:20px; padding:18px 16px; box-shadow:0 6px 18px rgba(0,0,0,.45); }
+  .qtype { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:var(--acc); }
+  .qname { font-size:28px; font-weight:800; text-align:center; margin:14px 0 6px; line-height:1.15; }
+  .qask { text-align:center; color:var(--mut); font-size:14px; margin-bottom:12px; }
+  .qcard ul { margin:10px 0 14px; padding-left:20px; font-size:17px; line-height:1.55; }
+  .ing { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .ing button, .opts button { min-height:50px; padding:8px 10px; border-radius:12px; border:1.5px solid #4f8a5f; background:#0f3a22; color:var(--txt);
+          font:600 14px -apple-system, "Segoe UI", Roboto, sans-serif; cursor:pointer; text-align:center; line-height:1.25; }
+  .ing button.on { background:#3b3a08; border-color:var(--acc); color:var(--acc); box-shadow:inset 0 0 0 1px var(--acc); }
+  .opts { display:grid; gap:9px; }
+  .opts button { min-height:54px; font-size:16px; }
+  .ing button.ok, .opts button.ok { background:#163d1c; border-color:#3fbf5a; color:#bff5c8; }
+  .ing button.bad, .opts button.bad { background:#4a1210; border-color:#ff5a48; color:#ffc9c2; }
+  .ing button.miss { border:2px dashed #3fbf5a; color:#bff5c8; }
+  .ing button:disabled, .opts button:disabled { cursor:default; }
+  .fb { text-align:center; font-size:18px; font-weight:800; margin-top:12px; }
+  .fb small { display:block; font-size:13px; font-weight:500; color:var(--mut); margin-top:3px; }
+  .note2 { text-align:center; font-size:13px; color:#ffb4a8; text-shadow:0 1px 3px rgba(0,0,0,.9); }
+  .win { font-size:30px; font-weight:800; text-align:center; margin:4px 0; }
+  .score2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+  .score2 .pl b { display:block; font-size:28px; color:var(--acc); }
+  .score2 .pl.lead { border-color:var(--acc); box-shadow:0 0 0 1px var(--acc); }
+  .rev { margin-top:12px; } .rev h3 { font-size:15px; margin:12px 0 4px; color:var(--acc); }
+  .rev ul { margin:2px 0; padding-left:20px; font-size:15px; line-height:1.45; } .rev .kv { font-size:14px; }
+  body:has(#app:not([hidden])) .banner { max-width:130px; padding:6px 10px; border-radius:14px; margin-bottom:4px; }
+  body:has(#app:not([hidden])) h1 { margin:0; }
+  .kv b { display:block; }
+  /* Tabs and the recipe book */
+  .tabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; width:100%; max-width:520px; padding:5px; margin:6px 0 14px; border-radius:16px; background:rgba(5,26,15,.78); border:1px solid rgba(247,198,0,.28); }
+  .tabs button { min-height:46px; border:0; border-radius:12px; background:transparent; color:var(--txt); font:700 16px -apple-system, "Segoe UI", Roboto, sans-serif; cursor:pointer; }
+  .tabs button[aria-pressed=true] { background:var(--acc); color:#0a2817; }
+  #book, #quiz { width:100%; display:flex; flex-direction:column; align-items:center; }
+  #find { width:100%; max-width:520px; padding:13px 15px; font-size:17px; border-radius:14px; border:2px solid #3d7350; background:#062013; color:var(--txt); outline:none; font-family:inherit; margin-bottom:12px; }
+  #find:focus { border-color:var(--acc); }
+  #find::placeholder { color:#9db8a0; }
+  #recipes { width:100%; max-width:520px; }
+  #recipes h2 { font-size:15px; letter-spacing:1px; text-transform:uppercase; color:var(--acc); margin:16px 0 8px; }
+  #recipes details { background:var(--card); border:1.5px solid #4f8a5f; border-radius:14px; margin-bottom:8px; }
+  #recipes details[open] { border-color:var(--acc); }
+  #recipes summary { display:flex; align-items:center; gap:10px; min-height:54px; padding:8px 14px; cursor:pointer; list-style:none; }
+  #recipes summary::-webkit-details-marker { display:none; }
+  #recipes summary b { flex:1; font-size:18px; }
+  #recipes summary small { color:var(--mut); font-size:13px; text-align:right; }
+  .rbody { padding:0 16px 14px; }
+  .rbody ul { margin:0 0 10px; padding-left:20px; font-size:18px; line-height:1.5; }
+  .rbody .editbtn { display:block; margin:10px 0 0 auto; min-height:38px; }
+  .none { text-align:center; color:var(--mut); padding:24px 10px; }
+  #book .ctl.add { max-width:520px; margin:0 0 12px; }
+  .offline { font-size:12px; color:var(--mut); margin-bottom:8px; text-shadow:0 1px 3px rgba(0,0,0,.9); }
+</style>
+<style>html{touch-action:pan-x pan-y}</style>
+<script>/* No pinch zoom: iOS Safari ignores user-scalable=no */for(const e of["gesturestart","gesturechange","gestureend"])document.addEventListener(e,v=>v.preventDefault(),{passive:false});</script>
+</head>
+<body>
+<img class="banner" src="icons/logo.webp" width="320" height="234" alt="Heidi's Bier Bar">
+<h1>Heidi's drinks</h1>
+
+<form class="login" id="login" hidden autocomplete="on">
+  <label for="u">Brugernavn</label>
+  <input id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+  <label for="p">Kode</label>
+  <input id="p" name="password" type="password" autocomplete="current-password" required>
+  <button type="submit" id="loginbtn">Log ind</button>
+  <div class="err" id="loginerr"></div>
+</form>
+
+<div id="app" hidden>
+  <div class="top"><span id="who"></span><button class="pill" id="logout">Log ud</button></div>
+  <div class="offline" id="offline" hidden>Ingen forbindelse: viser den senest hentede udgave.</div>
+  <div class="tabs"><button data-view="book">Opskrifter</button><button data-view="quiz">Quiz</button></div>
+  <div id="book">
+    <input id="find" type="search" placeholder="Søg drink eller ingrediens" aria-label="Søg drink eller ingrediens" autocomplete="off">
+    <button class="ctl add" id="add" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Tilføj drink</span></button>
+    <div id="recipes"></div>
+  </div>
+  <div id="quiz" hidden>
+  <div class="sub">Vælg selv hvilke drinks du vil øve. Tryk på kortet for at vende det.</div>
+  <div class="panel">
+    <div class="chips" id="chips"></div>
+    <div class="ctrls">
+      <button class="ctl" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span>Bland forfra</span></button>
+      <button class="ctl" id="picktoggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg><span class="ctl-t"><span id="picklabel">Vælg drinks</span><small id="pickcount"></small></span></button>
+    </div>
+    <label class="switch"><input type="checkbox" id="reverse"><span class="sw" aria-hidden="true"></span><span>Vend om <small>se opskriften, gæt navnet</small></span></label>
+    <button class="ctl duelbtn" id="duelbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 17.5 21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2"/></svg><span>Dyst en kollega</span></button>
+  </div>
+  <div class="pick" id="pick" hidden></div>
+  <div class="prog"><div class="status" id="status"></div><div class="bar"><i id="bar"></i></div></div>
+  <div class="scene" id="scene">
+    <div class="card" id="card">
+      <div class="face front" id="front"></div>
+      <div class="face back" id="back"></div>
+    </div>
+  </div>
+  <div class="btns" id="btns">
+    <button class="again" id="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Øv igen</button>
+    <button class="know" id="know"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Kunne den</button>
+  </div>
+  <div class="hint">Tastatur: mellemrum vender, 1 = øv igen, 2 = kunne den</div>
+  </div>
+</div>
+
+<div class="duel" id="duel" hidden></div>
+
+<div class="undo" id="undo" hidden><span id="undotext"></span><button id="undobtn">Fortryd</button></div>
+
+<dialog class="edit" id="edit">
+  <form id="editform" method="dialog">
+    <h2 id="edittitle">Rediger drink</h2>
+    <label for="f-name">Navn</label>
+    <input id="f-name" maxlength="80" required>
+    <label for="f-cat">Kategori</label>
+    <input id="f-cat" maxlength="40" list="cats" required>
+    <datalist id="cats"></datalist>
+    <label for="f-ing">Ingredienser (én per linje)</label>
+    <textarea id="f-ing"></textarea>
+    <label for="f-method">Sådan laves den</label>
+    <input id="f-method" maxlength="300">
+    <label for="f-glass">Glas</label>
+    <input id="f-glass" maxlength="100">
+    <label class="check"><input type="checkbox" id="f-typical"> En af de typiske</label>
+    <div class="err" id="editerr"></div>
+    <div class="acts">
+      <button type="submit" class="save" id="save">Gem</button>
+      <button type="button" class="cancel" id="cancel">Annuller</button>
+      <button type="button" class="del" id="del">Slet</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module">
+const SB_URL = "https://rdabjsryzearizqbafpu.supabase.co";
+// The publishable key is public by design; the database rules (supabase/schema.sql) do the guarding.
+const SB_KEY = "sb_publishable_WUhWksp7U4qkCj6kh3yZUg_B6AED-Ee";
+// "heidis" and "emma" have their own accounts; Christian uses the account he already has in this project.
+const OWN = { christian: "christian@rimmens.example" };
+const loginEmail = name => { const n = name.toLowerCase().replace(/[^a-z0-9æøå]/g, ""); return OWN[n] || n + "@heidis.example"; };
+const CACHE_KEY = "heidis-drinks";      // last fetched drinks, for use without signal
+const ME_KEY = "heidis-me";             // who is logged in on this device (name, admin)
+const SEL_KEY = "heidis-valgte-id";     // chosen drink ids
+const SEEN_KEY = "heidis-set";          // drink ids this device has seen (new ones get ticked)
+const $ = id => document.getElementById(id);
+
+let sb = null, me = null, DRINKS = [], CATS = ["Alle"];
+// "Typiske": a filter like a category, for the drinks marked typical. Internal key, so a real
+// category can never clash with it; shown as "⭐ Typiske".
+const TYP = "__typ";
+const inCat = (d, c) => c === "Alle" || (c === TYP ? d.typical : d.c === c);
+const catLabel = c => (c === TYP ? "⭐ Typiske" : c);
+const chipCats = () => ["Alle", ...(DRINKS.some(d => d.typical) ? [TYP] : []), ...CATS.filter(c => c !== "Alle")];
+let cat = "Alle", queue = [], known = 0, total = 0, flipped = false, selected = new Set();
+
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
+const list = items => "<ul>" + items.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
+const kv = (label, v) => (v ? '<div class="kv"><b>' + label + '</b> ' + esc(v) + '</div>' : "");
+const recipeHtml = d => list(d.i) + kv("Sådan", d.m) + kv("Glas", d.g);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+// The Supabase library, loaded once; a failed or slow load can be tried again (e.g. at login).
+let sbLoad = null;
+function loadSb() {
+  if (!sbLoad) sbLoad = import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm")
+    .then(({ createClient }) => { if (!sb) sb = createClient(SB_URL, SB_KEY, { auth: { storageKey: "heidis-auth" } }); return sb; })
+    .catch(err => { sbLoad = null; throw err; });
+  return sbLoad;
+}
+const readJson = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
+
+// ---- data ----
+function setDrinks(rows) {
+  // "Ny" = added within 14 days; "Ændret" = edited within 14 days (older drinks only).
+  const cut = Date.now() - 14 * 864e5;
+  DRINKS = rows.map(r => {
+    const made = Date.parse(r.created_at || 0), upd = Date.parse(r.updated_at || 0);
+    const fresh = made > cut, changed = !fresh && upd > cut && upd - made > 60000;
+    return { id:r.id, n:r.name, c:r.category, i:r.ingredients || [], m:r.method || "", g:r.glass || "", typical:!!r.typical, sort:r.sort || 0,
+             label: fresh ? "new" : changed ? "chg" : "" };
+  });
+  CATS = ["Alle", ...new Set(DRINKS.map(d => d.c))];
+  if (!chipCats().includes(cat)) cat = "Alle";
+  const ids = DRINKS.map(d => d.id);
+  const sel = readJson(SEL_KEY, null), seen = readJson(SEEN_KEY, null);
+  selected = new Set(sel || ids);
+  if (seen) ids.filter(id => !seen.includes(id)).forEach(id => selected.add(id));   // new drinks are ticked
+  selected = new Set([...selected].filter(id => ids.includes(id)));
+  localStorage.setItem(SEEN_KEY, JSON.stringify(ids));
+  saveSel();
+  $("cats").innerHTML = CATS.filter(c => c !== "Alle").map(c => '<option value="' + esc(c) + '">').join("");
+}
+const tag = d => d.label === "new" ? '<span class="tag">Ny</span>' : d.label === "chg" ? '<span class="tag chg">Ændret</span>' : "";
+const saveSel = () => localStorage.setItem(SEL_KEY, JSON.stringify([...selected]));
+
+async function fetchDrinks() {
+  const { data, error } = await sb.from("heidi_drinks").select("id, name, category, ingredients, method, glass, typical, sort, created_at, updated_at").order("sort").order("name");
+  if (error) throw error;
+  localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+  return data;
+}
+
+async function fetchMe(userId) {
+  const { data, error } = await sb.from("heidi_members").select("name, is_admin").eq("id", userId).single();
+  if (error) throw error;
+  const m = { name: data.name, admin: data.is_admin };
+  localStorage.setItem(ME_KEY, JSON.stringify(m));
+  return m;
+}
+
+// ---- views ----
+function showLogin(msg) {
+  $("app").hidden = true; $("login").hidden = false;
+  $("loginerr").textContent = msg || ""; $("loginbtn").disabled = false; $("loginbtn").textContent = "Log ind";
+}
+function showApp(offline) {
+  $("login").hidden = true; $("app").hidden = false;
+  $("who").textContent = me ? me.name + (me.admin ? " (admin)" : "") : "";
+  $("add").hidden = !(me && me.admin) || offline;
+  $("duelbtn").hidden = offline;
+  $("offline").hidden = !offline;
+  $("app").dataset.offline = offline ? "1" : "";
+  setView(localStorage.getItem(VIEW_KEY) === "quiz" ? "quiz" : "book");
+  renderBook(); start();
+}
+
+// ---- recipe book ----
+const VIEW_KEY = "heidis-view", openIds = new Set();
+function setView(v) {
+  $("book").hidden = v !== "book"; $("quiz").hidden = v !== "quiz";
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v));
+  localStorage.setItem(VIEW_KEY, v);
+}
+function renderBook() {
+  const words = $("find").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const hits = DRINKS.filter(d => { const t = [d.n, d.c, d.g, ...d.i].join(" ").toLowerCase(); return words.every(w => t.includes(w)); });
+  $("recipes").innerHTML = CATS.filter(c => c !== "Alle" && hits.some(d => d.c === c)).map(c => "<h2>" + esc(c) + "</h2>" +
+    hits.filter(d => d.c === c).map(d => '<details data-id="' + esc(d.id) + '"' + (openIds.has(d.id) || hits.length === 1 ? " open" : "") + '><summary><b>' + esc(d.n) + tag(d) + "</b><small>" + esc(d.g) + '</small></summary><div class="rbody">' +
+      list(d.i) + kv("Sådan", d.m) + (canEdit() ? '<button class="editbtn" data-edit="' + esc(d.id) + '">Rediger</button>' : "") + "</div></details>").join("")).join("") ||
+    '<div class="none">' + (DRINKS.length ? "Ingen drinks passer til søgningen." : "Der er ingen drinks endnu.") + "</div>";
+}
+$("find").addEventListener("input", renderBook);
+$("recipes").addEventListener("click", e => {
+  const b = e.target.closest("[data-edit]");
+  if (b) { const d = DRINKS.find(x => x.id === b.dataset.edit); if (d) openEdit(d); return; }
+  const s = e.target.closest("summary"); if (!s) return;
+  const el = s.parentElement; el.open ? openIds.delete(el.dataset.id) : openIds.add(el.dataset.id);   // read before the toggle
+});
+document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("[data-view]"); if (b) setView(b.dataset.view); });
+
+// ---- quiz ----
+const SCENE = $("scene").innerHTML;
+function start() {
+  if (!$("card")) { $("scene").innerHTML = SCENE; $("card").addEventListener("click", flip); $("btns").style.display = ""; }
+  queue = shuffle(DRINKS.filter(d => selected.has(d.id) && inCat(d, cat)));
+  total = queue.length; known = 0;
+  updateChips();
+  if (!total) {
+    $("scene").innerHTML = '<div class="done"><h2>Ingen drinks valgt</h2><div class="sub">Tryk på "Vælg drinks" og sæt flueben ved dem, du vil øve.</div></div>';
+    $("btns").style.display = "none"; $("status").textContent = ""; $("bar").style.width = "0"; return;
+  }
+  show();
+}
+
+function show() {
+  if (!$("card")) return;
+  flipped = false; $("card").classList.remove("flip");
+  $("bar").style.width = total ? (known / total * 100) + "%" : "0";
+  if (!queue.length) {
+    $("scene").innerHTML = '<div class="done"><h2>Alle ' + total + ' sidder!</h2><div class="sub">Godt gået. Klar til vagten.</div><button id="again-all">Igen</button></div>';
+    $("btns").style.display = "none"; $("status").textContent = ""; $("again-all").addEventListener("click", start); return;
+  }
+  const d = queue[0], rev = $("reverse").checked;
+  $("status").textContent = known + " af " + total + " kan du · " + queue.length + " tilbage";
+  const recipe = recipeHtml(d);
+  const edit = me && me.admin && !$("app").dataset.offline ? '<button class="editbtn" data-edit="' + esc(d.id) + '">Rediger</button>' : "";
+  if (rev) {
+    $("front").innerHTML = '<div class="cat">' + esc(d.c) + tag(d) + '</div>' + list(d.i) + kv("Sådan", d.m) + '<div class="ask">Hvilken drink er det?</div>';
+  } else {
+    $("front").innerHTML = '<div class="cat">' + esc(d.c) + '</div><div class="big">' + esc(d.n) + tag(d) + '</div><div class="ask">Hvad skal der i, hvordan laves den, og hvilket glas?</div>';
+  }
+  $("back").innerHTML = '<div class="cat">' + esc(d.c) + '</div><h2>' + esc(d.n) + tag(d) + '</h2>' + recipe + edit;
+}
+
+function flip() { flipped = !flipped; $("card").classList.toggle("flip", flipped); }
+function answer(ok) {
+  if (!queue.length || !$("card")) return;
+  if (!flipped) { flip(); return; }
+  const d = queue.shift();
+  if (ok) known++; else queue.splice(Math.min(3, queue.length), 0, d);
+  show();
+}
+
+function updateChips() {
+  $("chips").innerHTML = chipCats().map(c => {
+    const n = DRINKS.filter(d => selected.has(d.id) && inCat(d, c)).length;
+    return '<button class="chip' + (c === cat ? " on" : "") + '" data-c="' + esc(c) + '">' + esc(catLabel(c)) + " (" + n + ")</button>";
+  }).join("");
+  $("pickcount").textContent = selected.size + " af " + DRINKS.length + " valgt";
+}
+
+const canEdit = () => !!(me && me.admin && !$("app").dataset.offline);
+let pickArmed = null;   // id of the drink whose list "Slet" is waiting for its second tap
+
+function renderPicker() {
+  pickArmed = null;
+  $("pick").innerHTML =
+    '<div class="pbtns"><button data-a="all">Vælg alle</button><button data-a="none">Fravælg alle</button>' + (DRINKS.some(d => d.typical) ? '<button data-a="typ">Kun de typiske</button>' : "") + (DRINKS.some(d => d.label) ? '<button data-a="new">Kun nye (' + DRINKS.filter(d => d.label).length + ')</button>' : "") + '</div>' +
+    CATS.filter(c => c !== "Alle").map(c => {
+      const ds = DRINKS.filter(d => d.c === c);
+      const allOn = ds.every(d => selected.has(d.id));
+      return '<div class="pcat"><label class="phead"><input type="checkbox" data-cat="' + esc(c) + '"' + (allOn ? " checked" : "") + '> ' + esc(c) + '</label>' +
+        ds.map(d => '<div class="pitem"><label class="plab"><input type="checkbox" data-id="' + esc(d.id) + '"' + (selected.has(d.id) ? " checked" : "") + '> ' + esc(d.n) + tag(d) + '</label>' +
+          (canEdit() ? '<button class="pdel" data-del="' + esc(d.id) + '">Slet</button>' : "") + '</div>').join("") + "</div>";
+    }).join("") +
+    '<button class="pdone" data-a="done">Start quiz med de valgte</button>';
+}
+
+// After an edit: fresh data, the quiz keeps its place.
+function refreshQueue() {
+  const byId = new Map(DRINKS.map(d => [d.id, d]));
+  queue = queue.map(d => byId.get(d.id)).filter(Boolean);
+  updateChips(); show(); renderBook();
+}
+
+// ---- admin: add, edit, delete ----
+// Delete one drink and offer "Fortryd" for 10 seconds; undo puts the same row back (same id).
+let undoRow = null, undoWasSel = false, undoTimer = null;
+async function deleteDrink(id) {
+  const res = await sb.from("heidi_drinks").delete().eq("id", id).select("id, name, category, ingredients, method, glass, typical, sort, created_at, updated_at");
+  if (res.error) throw res.error;
+  if (!res.data || !res.data.length) throw new Error("Ingen adgang til at slette.");
+  undoRow = res.data[0]; undoWasSel = selected.has(id);
+  selected.delete(id); saveSel();
+  $("undotext").textContent = "Slettet: " + undoRow.name; $("undobtn").disabled = false; $("undo").hidden = false;
+  clearTimeout(undoTimer); undoTimer = setTimeout(hideUndo, 10000);
+}
+function hideUndo() { $("undo").hidden = true; undoRow = null; clearTimeout(undoTimer); }
+$("undobtn").addEventListener("click", async () => {
+  if (!undoRow) return;
+  const row = undoRow, wasSel = undoWasSel;
+  $("undobtn").disabled = true; clearTimeout(undoTimer);
+  try {
+    const res = await sb.from("heidi_drinks").insert(row).select("id");
+    if (res.error) throw res.error;
+    if (!res.data || !res.data.length) throw new Error("Ingen adgang.");
+    if (wasSel) { selected.add(row.id); saveSel(); }
+    hideUndo(); await reload(); if (!$("pick").hidden) renderPicker();
+  } catch (err) {
+    $("undotext").textContent = /duplicate|unique/i.test(err.message || "") ? "Kunne ikke fortryde: navnet er taget igen." : "Kunne ikke fortryde: " + (err.message || err);
+    undoRow = null; undoTimer = setTimeout(hideUndo, 6000);
+  }
+});
+
+let editing = null, delArmed = false;
+function openEdit(d) {
+  editing = d ? d.id : null; delArmed = false;
+  $("edittitle").textContent = d ? "Rediger drink" : "Ny drink";
+  $("f-name").value = d ? d.n : ""; $("f-cat").value = d ? d.c : (cat !== "Alle" && cat !== TYP ? cat : "");
+  $("f-ing").value = d ? d.i.join("\n") : ""; $("f-method").value = d ? d.m : ""; $("f-glass").value = d ? d.g : "";
+  $("f-typical").checked = d ? d.typical : false;
+  $("del").hidden = !d; $("del").textContent = "Slet"; $("editerr").textContent = "";
+  $("save").disabled = false; $("edit").showModal();
+}
+async function reload() {
+  const before = cat;
+  setDrinks(await fetchDrinks());
+  if (cat !== before) { start(); renderBook(); } else refreshQueue();   // the category was emptied: start over on "Alle"
+}
+
+$("editform").addEventListener("submit", async e => {
+  e.preventDefault();
+  const row = {
+    name: $("f-name").value.trim(), category: $("f-cat").value.trim(),
+    ingredients: $("f-ing").value.split("\n").map(s => s.trim()).filter(Boolean),
+    method: $("f-method").value.trim(), glass: $("f-glass").value.trim(), typical: $("f-typical").checked,
+  };
+  if (!row.name || !row.category) { $("editerr").textContent = "Navn og kategori skal udfyldes."; return; }
+  if (row.ingredients.length > 20) { $("editerr").textContent = "Højst 20 ingredienser."; return; }
+  $("save").disabled = true; $("editerr").textContent = "";
+  try {
+    let res;
+    if (editing) res = await sb.from("heidi_drinks").update(row).eq("id", editing).select("id");
+    else {
+      row.sort = Math.max(0, ...DRINKS.map(d => d.sort)) + 1;
+      res = await sb.from("heidi_drinks").insert(row).select("id");
+    }
+    if (res.error) throw res.error;
+    if (!res.data || !res.data.length) throw new Error("Ingen adgang til at gemme.");
+    if (!editing) { selected.add(res.data[0].id); saveSel(); }
+    $("edit").close(); await reload();
+  } catch (err) {
+    $("editerr").textContent = /duplicate|unique/i.test(err.message || "") ? "Der findes allerede en drink med det navn." : "Kunne ikke gemme: " + (err.message || err);
+    $("save").disabled = false;
+  }
+});
+$("cancel").addEventListener("click", () => $("edit").close());
+$("del").addEventListener("click", async () => {
+  if (!delArmed) { delArmed = true; $("del").textContent = "Tryk igen for at slette"; return; }
+  try {
+    await deleteDrink(editing);
+    $("edit").close(); await reload();
+  } catch (err) { $("editerr").textContent = "Kunne ikke slette: " + (err.message || err); }
+});
+$("add").addEventListener("click", () => openEdit(null));
+
+// ---- Dyst en kollega ----
+// Two players meet on a Supabase Realtime channel named by a 4-digit code. Only a seed, drink ids, names and
+// scores go over it, never recipes: both phones build the same questions from their own drink list with the seed.
+const DUEL_NAME_KEY = "heidis-duel-name", DUEL_ROUNDS = 10, DUEL_SECS = 30;
+let D = null;            // the running duel (null: none); the duel screen can show without one (the menu)
+let duelTick = null, duelBeat = null;
+const duelActive = () => !!D;
+
+function rng(seed) {     // mulberry32: same seed, same numbers on both phones
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const rshuffle = (a, r) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => String(s).trim().toLowerCase().replace(/\s+/g, " ");
+const byIdSorted = () => [...DRINKS].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+function drinkHash() {
+  const s = byIdSorted().map(d => d.id + ":" + d.n + ":" + d.c + ":" + (d.typical ? 1 : 0) + ":" + d.i.join("|")).join(";");
+  let h = 0; for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
+const duelPool = c => DRINKS.filter(d => d.i.length && inCat(d, c));
+
+// "2 cl X" -> "4 cl X" (and the other way): the amounts are what you must know behind the bar
+function wrongAmount(line, r) {
+  const m = line.match(/^(\d+(?:[.,]\d+)?)\s*cl\b/i); if (!m) return null;
+  const v = parseFloat(m[1].replace(",", "."));
+  const alts = [1, 2, 3, 4, 6].filter(x => x !== v);
+  const pick = v === 2 ? 4 : v === 4 ? 2 : alts[Math.floor(r() * alts.length)];
+  return line.replace(/^\d+(?:[.,]\d+)?/, String(pick));
+}
+function buildQuestions(seed, category) {
+  const r = rng(seed), all = byIdSorted();
+  const picked = rshuffle(all.filter(d => d.i.length && inCat(d, category)), r).slice(0, DUEL_ROUNDS);
+  const types = rshuffle(picked.map((_, i) => (i % 2 ? "guess" : "build")), r);
+  return picked.map((d, k) => {
+    if (types[k] === "guess") {
+      // wrong answers: same category first; in "Typiske", typical drinks first
+      const near = x => x.c === d.c && (category !== TYP || x.typical);
+      const mid = x => !near(x) && (category === TYP ? x.typical : false);
+      const same = rshuffle(all.filter(x => x.id !== d.id && near(x)), r);
+      const midl = rshuffle(all.filter(x => x.id !== d.id && mid(x)), r);
+      const other = rshuffle(all.filter(x => x.id !== d.id && !near(x) && !mid(x)), r);
+      const opts = [d, ...same, ...midl, ...other].filter((x, i, arr) => arr.findIndex(y => norm(y.n) === norm(x.n)) === i).slice(0, 4);
+      return { type: "guess", id: d.id, opts: rshuffle(opts.map(x => x.id), r) };
+    }
+    const right = new Set(d.i.map(norm)), extra = [];
+    const add = l => { if (l && !right.has(norm(l)) && !extra.some(x => norm(x) === norm(l))) extra.push(l); };
+    rshuffle(d.i.slice(), r).slice(0, 2).forEach(l => add(wrongAmount(l, r)));
+    const want = Math.max(4, 10 - d.i.length);
+    const pool = [...rshuffle(all.filter(x => x.id !== d.id && x.c === d.c).flatMap(x => x.i), r), ...rshuffle(all.filter(x => x.c !== d.c).flatMap(x => x.i), r)];
+    for (const l of pool) { if (extra.length >= want) break; add(l); }
+    return { type: "build", id: d.id, opts: rshuffle([...d.i, ...extra], r) };
+  });
+}
+
+// ---- screens ----
+function duelShow(on) {
+  $("app").hidden = on; $("duel").hidden = !on;
+  document.body.classList.toggle("induel", on);   // the duel needs the room: smaller logo
+  window.scrollTo(0, 0);
+}
+function duelMenu(err) {
+  duelShow(true);
+  const name = localStorage.getItem(DUEL_NAME_KEY) || "";
+  $("duel").innerHTML = '<div class="dbox"><h2>Dyst en kollega</h2><p>10 runder: byg drinken ud fra navnet, eller gæt drinken ud fra ingredienserne. Hurtige rigtige svar giver flest point.</p>' +
+    '<label class="f" for="d-name">Dit navn</label><input class="t" id="d-name" maxlength="20" autocomplete="nickname" value="' + esc(name) + '">' +
+    '<button class="dbtn" data-act="create">Start ny dyst</button>' +
+    '<div class="or">eller deltag i en kollegas dyst</div>' +
+    '<input class="t code" id="d-code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" autocomplete="off">' +
+    '<button class="dbtn sec" data-act="join">Deltag med koden</button>' +
+    '<div class="derr" id="d-err">' + esc(err || "") + '</div></div>' +
+    '<button class="dbtn sec" data-act="back">Tilbage til quizzen</button>';
+}
+function duelNameOk() {
+  const n = $("d-name").value.trim().replace(/\s+/g, " ");
+  if (!n) { $("d-err").textContent = "Skriv dit navn, så din kollega kan se, hvem du er."; $("d-name").focus(); return null; }
+  localStorage.setItem(DUEL_NAME_KEY, n); return n;
+}
+function duelBusy(text) { $("duel").innerHTML = '<div class="dbox"><h2>' + esc(text) + '</h2><p>Et øjeblik...</p></div>'; }
+
+// ---- channel ----
+async function duelJoin(code, host, name) {
+  const myId = Math.random().toString(36).slice(2, 10);
+  const ch = sb.channel("heidis-duel-" + code, { config: { broadcast: { self: false }, presence: { key: myId } } });
+  D = { ch, code, host, myId, name, t0: Date.now(), opp: null, others: [], phase: "lobby", cat: "Alle", round: 0, oppState: null, oppGone: false, joined: false };
+  ch.on("presence", { event: "sync" }, duelPresence)
+    .on("broadcast", { event: "start" }, ({ payload }) => duelStart(payload, false))
+    .on("broadcast", { event: "prog" }, ({ payload }) => duelProg(payload))
+    .on("broadcast", { event: "lobby" }, () => { if (D && !D.host) duelToLobby(); })
+    .on("broadcast", { event: "bye" }, ({ payload }) => { if (D && D.opp && payload && payload.id === D.opp.id) { D.oppGone = true; duelRedraw(); } });
+  await new Promise((res, rej) => {
+    const t = setTimeout(() => rej(new Error("timeout")), 12000);
+    ch.subscribe(s => {
+      if (s === "SUBSCRIBED") { clearTimeout(t); res(); }
+      else if (s === "CHANNEL_ERROR" || s === "TIMED_OUT") { clearTimeout(t); rej(new Error(s)); }
+    });
+  });
+  await duelTrack();
+}
+const duelTrack = () => D && D.ch.track({ name: D.name, host: D.host, hash: drinkHash(), cat: D.cat, t: D.t0 });
+function duelPeople() {
+  const st = D.ch.presenceState(), out = [];
+  for (const [id, metas] of Object.entries(st)) { const m = metas && metas[0]; if (m) out.push({ id, name: String(m.name || "?").slice(0, 20), host: !!m.host, hash: m.hash, cat: m.cat, t: +m.t || 0 }); }
+  return out;
+}
+function duelPresence() {
+  if (!D) return;
+  const people = duelPeople(), others = people.filter(p => p.id !== D.myId);
+  D.others = others;
+  let opp;
+  if (D.host) opp = others.filter(p => !p.host).sort((a, b) => a.t - b.t)[0];
+  else {
+    opp = others.filter(p => p.host).sort((a, b) => a.t - b.t)[0];
+    // a third phone: only the first guest plays
+    const guests = people.filter(p => !p.host).sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1));
+    if (opp && guests.length > 1 && guests[0].id !== D.myId && D.phase === "lobby") { duelLeave(false); duelMenu("Dysten er fuld: der er allerede to spillere."); return; }
+    if (opp && D.phase === "lobby" && opp.cat) D.cat = opp.cat;
+  }
+  if (opp) { D.opp = opp; D.oppGone = false; }
+  else if (D.opp) D.oppGone = true;
+  duelRedraw();
+}
+function duelRedraw() {
+  if (!D) return;
+  if (D.phase === "lobby") duelLobby();
+  else if (D.phase === "play") duelPlayHead();
+  else if (D.phase === "result") duelResult();
+}
+
+// ---- lobby ----
+function duelLobby() {
+  const o = D.opp && !D.oppGone ? D.opp : null;
+  const same = !o || o.hash === drinkHash();
+  let h = '<div class="dbox">' + (D.host ? '<p style="text-align:center">Giv koden til din kollega</p>' : '<p style="text-align:center">Dyst</p>') +
+    '<div class="bigcode">' + esc(D.code) + '</div>' +
+    '<div class="players"><div class="pl"><small>Du</small><b>' + esc(D.name) + '</b></div>' +
+    '<div class="pl' + (o ? "" : " wait") + '"><small>Modstander</small><b>' + (o ? esc(o.name) : "venter...") + '</b></div></div>';
+  if (!same) h += '<p class="derr">Jeres drinklister er ikke ens. Tryk "Hent nyeste drinks" på begge telefoner.</p><button class="dbtn sec" data-act="refresh">Hent nyeste drinks</button>';
+  if (D.host) {
+    h += '<label class="f">Kategori</label><div class="dchips">' + chipCats().map(c => {
+      const n = duelPool(c).length;
+      return '<button class="chip' + (c === D.cat ? " on" : "") + '" data-dcat="' + esc(c) + '"' + (n < 4 ? " disabled" : "") + '>' + esc(catLabel(c)) + ' (' + n + ')</button>';
+    }).join("") + '</div>' +
+      '<button class="dbtn" data-act="go"' + (o && same ? "" : " disabled") + '>Start dysten</button>';
+  } else {
+    h += o ? '<p style="text-align:center;margin-top:14px">Kategori: <b>' + esc(catLabel(D.cat)) + '</b><br>Venter på, at ' + esc(o.name) + ' starter dysten.</p>'
+           : '<p style="text-align:center;margin-top:14px">Leder efter dysten...</p>';
+  }
+  h += '</div><button class="dbtn sec" data-act="leave">Forlad dysten</button>';
+  $("duel").innerHTML = h;
+}
+function duelToLobby() {
+  if (!D) return;
+  clearInterval(duelTick); clearInterval(duelBeat);
+  D.phase = "lobby"; D.oppState = null; duelLobby();
+}
+
+// ---- play ----
+function duelStart(p, mine) {
+  if (!D || !p || typeof p.seed !== "number" || !chipCats().includes(p.cat)) return;
+  if (!mine && D.host) return;
+  D.cat = p.cat; D.round = p.round | 0; D.phase = "play";
+  D.qs = buildQuestions(p.seed, p.cat);
+  D.i = 0; D.score = 0; D.time = 0; D.results = []; D.oppState = { i: 0, score: 0, done: false, time: 0 };
+  clearInterval(duelBeat); duelBeat = setInterval(duelSendProg, 4000);
+  duelQuestion();
+}
+function duelSendProg() {
+  if (!D || D.phase === "lobby") return;
+  D.ch.send({ type: "broadcast", event: "prog", payload: { id: D.myId, round: D.round, i: D.i, score: D.score, done: D.i >= D.qs.length, time: Math.round(D.time) } }).catch(() => {});
+}
+function duelProg(p) {
+  if (!D || !p || !D.opp || p.id !== D.opp.id || (p.round | 0) !== D.round || D.phase === "lobby") return;
+  D.oppState = { i: p.i | 0, score: +p.score || 0, done: !!p.done, time: +p.time || 0 };
+  D.oppGone = false;
+  duelRedraw();
+}
+function duelPlayHead() {
+  const el = $("d-head"); if (!el) return;
+  const o = D.oppState || { i: 0, score: 0 }, n = D.qs.length;
+  el.innerHTML = '<span>Runde ' + Math.min(D.i + 1, n) + '/' + n + ' · <b>' + D.score + '</b> point</span><span class="opp">' + esc(D.opp ? D.opp.name : "Modstander") + ': ' + o.score +
+    (o.done ? ' (færdig)' : ' (runde ' + Math.min(o.i + 1, n) + ')') + '</span>';
+  const g = $("d-gone"); if (g) g.hidden = !D.oppGone;
+}
+function duelQuestion() {
+  clearInterval(duelTick);
+  if (D.i >= D.qs.length) { duelSendProg(); D.phase = "result"; duelResult(); return; }
+  const q = D.qs[D.i], d = DRINKS.find(x => x.id === q.id);
+  if (!d) { D.i++; duelQuestion(); return; }
+  D.q = q; D.picked = new Set(); D.answered = false; D.qStart = Date.now();
+  let body;
+  if (q.type === "build") {
+    body = '<div class="qtype">Byg drinken</div><div class="qname">' + esc(d.n) + '</div><div class="qask">Tryk de ' + d.i.length + ' ingredienser ind, der hører til</div>' +
+      '<div class="ing">' + q.opts.map((l, k) => '<button data-ing="' + k + '">' + esc(l) + '</button>').join("") + '</div>' +
+      '<button class="dbtn" data-act="submit" id="d-submit" disabled>Svar</button>';
+  } else {
+    body = '<div class="qtype">Gæt drinken</div>' + list(d.i) + '<div class="opts">' +
+      q.opts.map(id => { const x = DRINKS.find(y => y.id === id); return '<button data-opt="' + esc(id) + '">' + esc(x ? x.n : "?") + '</button>'; }).join("") + '</div>';
+  }
+  $("duel").innerHTML = '<div class="dhead" id="d-head"></div><div class="timer" id="d-timer"><i></i></div>' +
+    '<div class="note2" id="d-gone" hidden>Modstanderen har mistet forbindelsen. Du kan spille videre.</div>' +
+    '<div class="qcard" id="d-q">' + body + '<div id="d-fb"></div></div>' +
+    '<button class="dbtn sec" data-act="leave">Forlad dysten</button>';
+  duelPlayHead();
+  duelTick = setInterval(() => {
+    const left = DUEL_SECS - (Date.now() - D.qStart) / 1000, t = $("d-timer");
+    if (!t) return;
+    t.firstChild.style.width = Math.max(0, left / DUEL_SECS * 100) + "%";
+    t.classList.toggle("low", left < 8);
+    if (left <= 0 && !D.answered) duelAnswer(null);
+  }, 200);
+}
+function duelAnswer(choice) {
+  if (!D || D.answered) return;
+  D.answered = true; clearInterval(duelTick);
+  const q = D.q, d = DRINKS.find(x => x.id === q.id);
+  const secs = Math.min(DUEL_SECS, (Date.now() - D.qStart) / 1000);
+  D.time += secs;
+  const bonus = Math.max(0, Math.round(50 * (1 - secs / DUEL_SECS)));
+  let pts = 0, ok = false, missed = false;
+  if (q.type === "build") {
+    const right = new Set(d.i.map(norm));
+    let hits = 0, wrong = 0;
+    for (const k of D.picked) right.has(norm(q.opts[k])) ? hits++ : wrong++;
+    ok = hits === right.size && wrong === 0;
+    pts = Math.round(Math.max(0, (hits - wrong) / right.size) * 100) + (ok ? bonus : 0);
+    $("d-q").querySelectorAll("[data-ing]").forEach(b => {
+      const k = +b.dataset.ing, isRight = right.has(norm(q.opts[k])), on = D.picked.has(k);
+      b.disabled = true; b.classList.remove("on");
+      if (on) b.classList.add(isRight ? "ok" : "bad"); else if (isRight) { b.classList.add("miss"); missed = true; }
+    });
+    $("d-submit").remove();
+  } else {
+    ok = choice === d.id;
+    pts = ok ? 100 + bonus : 0;
+    $("d-q").querySelectorAll("[data-opt]").forEach(b => {
+      b.disabled = true;
+      if (b.dataset.opt === d.id) b.classList.add("ok"); else if (b.dataset.opt === choice) b.classList.add("bad");
+    });
+  }
+  D.score += pts; D.results.push({ id: d.id, ok, pts });
+  const last = D.i + 1 >= D.qs.length;
+  $("d-fb").innerHTML = '<div class="fb">' + (ok ? "Rigtigt! +" + pts : choice === null && !D.picked.size ? "Tiden løb ud" + (pts ? " +" + pts : "") : (pts ? "Delvist rigtigt +" + pts : "Forkert")) +
+    (q.type === "build" ? (missed ? "<small>Stiplet grøn kant = manglede</small>" : "") : "<small>" + esc(d.n) + "</small>") + '</div>' +
+    '<button class="dbtn" data-act="next">' + (last ? "Se resultatet" : "Næste") + '</button>';
+  D.i++; duelSendProg(); D.i--;
+  duelPlayHead();
+}
+
+// ---- result ----
+function duelResult() {
+  if (!D) return;
+  const o = D.oppState || { score: 0, done: false, time: 0, i: 0 }, oname = D.opp ? D.opp.name : "Modstander";
+  const waiting = !o.done && !D.oppGone;
+  let h = '<div class="dbox">';
+  if (waiting) h += '<div class="win">Du er færdig!</div><p style="text-align:center">Venter på ' + esc(oname) + ' (runde ' + Math.min(o.i + 1, D.qs.length) + ' af ' + D.qs.length + ')...</p>';
+  else {
+    const iWin = D.score > o.score || (D.score === o.score && D.time < o.time), tie = D.score === o.score && Math.round(D.time) === Math.round(o.time);
+    h += '<div class="win">' + (D.oppGone && !o.done ? "Dysten er slut" : tie ? "Uafgjort!" : iWin ? "Du vandt! 🏆" : esc(oname) + " vandt") + '</div>';
+    if (D.oppGone && !o.done) h += '<p style="text-align:center">' + esc(oname) + ' forlod dysten.</p>';
+    else if (D.score === o.score && !tie) h += '<p style="text-align:center">Lige mange point: hurtigste samlede tid vinder.</p>';
+  }
+  h += '<div class="score2"><div class="pl' + (!waiting && D.score >= o.score ? " lead" : "") + '"><small>' + esc(D.name) + '</small><b>' + D.score + '</b><small>' + Math.round(D.time) + ' sek.</small></div>' +
+    '<div class="pl' + (!waiting && o.score >= D.score ? " lead" : "") + '"><small>' + esc(oname) + '</small><b>' + o.score + '</b><small>' + (o.done ? Math.round(o.time) + ' sek.' : D.oppGone ? 'forlod dysten' : 'spiller stadig') + '</small></div></div>';
+  const missed = D.results.filter(r => !r.ok).map(r => DRINKS.find(x => x.id === r.id)).filter(Boolean);
+  h += '<div class="rev">' + (missed.length ? '<p>Dem skal du lige øve:</p>' + missed.map(d => '<h3>' + esc(d.n) + '</h3>' + recipeHtml(d)).join("")
+    : '<p style="text-align:center">Alle ' + D.results.length + ' rigtige. Flot!</p>') + '</div></div>';
+  if (D.host && !D.oppGone) h += '<button class="dbtn" data-act="again"' + (waiting ? " disabled" : "") + '>Omkamp</button>';
+  else if (!D.oppGone) h += '<p class="note2" style="color:var(--mut)">' + (waiting ? "" : esc(oname) + ' kan starte en omkamp.') + '</p>';
+  h += '<button class="dbtn sec" data-act="leave">Tilbage til quizzen</button>';
+  $("duel").innerHTML = h;
+}
+
+function duelLeave(silent) {
+  clearInterval(duelTick); clearInterval(duelBeat);
+  if (D) {
+    const ch = D.ch, id = D.myId;
+    D = null;
+    try { ch.send({ type: "broadcast", event: "bye", payload: { id } }).catch(() => {}); } catch {}
+    setTimeout(() => { try { sb.removeChannel(ch); } catch {} }, 300);
+  }
+  if (silent) { $("duel").hidden = true; document.body.classList.remove("induel"); return; }
+}
+function duelExit() {
+  duelLeave(false); duelShow(false); start();
+  if (updatePending) location.reload();
+}
+
+const newCode = () => String(Math.floor(Math.random() * 10000)).padStart(4, "0");
+$("duelbtn").addEventListener("click", () => duelMenu());
+$("duel").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  if (b.dataset.ing !== undefined && D && !D.answered) {
+    const k = +b.dataset.ing; D.picked.has(k) ? D.picked.delete(k) : D.picked.add(k);
+    b.classList.toggle("on", D.picked.has(k)); $("d-submit").disabled = !D.picked.size; return;
+  }
+  if (b.dataset.opt !== undefined) { duelAnswer(b.dataset.opt); return; }
+  if (b.dataset.dcat !== undefined && D && D.host) { D.cat = b.dataset.dcat; duelTrack(); duelLobby(); return; }
+  const act = b.dataset.act;
+  if (act === "back") { duelShow(false); start(); return; }
+  if (act === "leave") { duelExit(); return; }
+  if (act === "submit") { duelAnswer("build"); return; }
+  if (act === "next") { if (D) { D.i++; duelQuestion(); } return; }
+  if (act === "refresh") {
+    b.disabled = true;
+    try { const rows = await fetchDrinks(); if (rows.length) setDrinks(rows); } catch {}
+    await duelTrack(); duelLobby(); return;
+  }
+  if (act === "go" && D && D.host && D.opp) {
+    if (duelPool(D.cat).length < 4) return;
+    const p = { seed: Math.floor(Math.random() * 2 ** 31), cat: D.cat, round: D.round + 1 };
+    D.ch.send({ type: "broadcast", event: "start", payload: p }).catch(() => {});
+    duelStart(p, true); return;
+  }
+  if (act === "again" && D && D.host) {
+    D.ch.send({ type: "broadcast", event: "lobby", payload: {} }).catch(() => {});
+    duelToLobby(); return;
+  }
+  if (act === "create" || act === "join") {
+    const name = duelNameOk(); if (!name) return;
+    let code = act === "join" ? $("d-code").value.replace(/\D/g, "") : newCode();
+    if (act === "join" && code.length !== 4) { $("d-err").textContent = "Koden er 4 cifre."; $("d-code").focus(); return; }
+    if (!sb || !navigator.onLine) { $("d-err").textContent = "Dyst kræver net."; return; }
+    duelBusy(act === "join" ? "Finder dysten..." : "Laver en dyst...");
+    try { const rows = await fetchDrinks(); if (rows.length) setDrinks(rows); } catch {}
+    try {
+      await duelJoin(code, act === "create", name);
+      if (act === "create") {
+        // another host already on this code? then take a new one
+        await new Promise(r => setTimeout(r, 900));
+        if (D && duelPeople().some(p => p.host && p.id !== D.myId)) { duelLeave(false); code = newCode(); await duelJoin(code, true, name); }
+        duelLobby();
+      } else {
+        duelLobby();
+        setTimeout(() => { if (D && !D.host && !D.opp) { duelLeave(false); duelMenu("Ingen dyst med koden " + code + ". Tjek koden og prøv igen."); } }, 4000);
+      }
+    } catch {
+      duelLeave(false); duelMenu("Kunne ikke forbinde. Tjek nettet og prøv igen.");
+    }
+  }
+});
+$("duel").addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.id === "d-code") { e.preventDefault(); $("duel").querySelector('[data-act="join"]').click(); }
+});
+
+// ---- events ----
+$("pick").addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.id) t.checked ? selected.add(t.dataset.id) : selected.delete(t.dataset.id);
+  if (t.dataset.cat) DRINKS.filter(d => d.c === t.dataset.cat).forEach(d => t.checked ? selected.add(d.id) : selected.delete(d.id));
+  saveSel(); renderPicker(); updateChips();
+});
+$("pick").addEventListener("click", async e => {
+  const del = e.target.closest("[data-del]");
+  if (del) {
+    e.preventDefault();
+    const id = del.dataset.del;
+    if (pickArmed !== id) {
+      const old = $("pick").querySelector(".pdel.armed");
+      if (old) { old.classList.remove("armed"); old.textContent = "Slet"; }
+      pickArmed = id; del.classList.add("armed"); del.textContent = "Sikker?"; return;
+    }
+    pickArmed = null; del.disabled = true; del.textContent = "Sletter...";
+    try {
+      await deleteDrink(id);
+      await reload(); renderPicker();
+    } catch (err) {
+      del.disabled = false; del.classList.remove("armed"); del.textContent = "Slet";
+      const row = del.closest(".pitem"); let m = row.querySelector(".perr");
+      if (!m) { m = document.createElement("div"); m.className = "perr"; row.appendChild(m); }
+      m.textContent = "Kunne ikke slette: " + (err.message || err);
+    }
+    return;
+  }
+  const b = e.target.closest("button"); const a = b && b.dataset.a; if (!a) return;
+  if (a === "all") selected = new Set(DRINKS.map(d => d.id));
+  if (a === "none") selected = new Set();
+  if (a === "typ") selected = new Set(DRINKS.filter(d => d.typical).map(d => d.id));
+  if (a === "new") selected = new Set(DRINKS.filter(d => d.label).map(d => d.id));
+  saveSel();
+  if (a === "done") { $("pick").hidden = true; $("picklabel").textContent = "Vælg drinks"; start(); return; }
+  renderPicker(); updateChips();
+});
+document.addEventListener("click", e => {
+  if (pickArmed && !e.target.closest("[data-del]")) {
+    const b = $("pick").querySelector(".pdel.armed");
+    if (b) { b.classList.remove("armed"); b.textContent = "Slet"; }
+    pickArmed = null;
+  }
+});
+$("picktoggle").addEventListener("click", () => {
+  const open = $("pick").hidden; $("pick").hidden = !open;
+  $("picklabel").textContent = open ? "Luk listen" : "Vælg drinks";
+  if (open) renderPicker(); else start();
+});
+$("chips").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  cat = b.dataset.c; start();
+});
+$("scene").addEventListener("click", e => {
+  const b = e.target.closest("[data-edit]");
+  if (b) { e.stopPropagation(); const d = DRINKS.find(x => x.id === b.dataset.edit); if (d) openEdit(d); }
+}, true);
+$("card").addEventListener("click", flip);
+$("again").addEventListener("click", () => answer(false));
+$("know").addEventListener("click", () => answer(true));
+$("restart").addEventListener("click", start);
+$("reverse").addEventListener("change", show);
+document.addEventListener("keydown", e => {
+  if ($("app").hidden || $("quiz").hidden || $("edit").open || duelActive()) return;
+  if (e.key === " ") { e.preventDefault(); flip(); }
+  if (e.key === "1") answer(false);
+  if (e.key === "2") answer(true);
+});
+
+$("login").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("loginbtn").disabled = true; $("loginbtn").textContent = "Logger ind..."; $("loginerr").textContent = "";
+  try {
+    if (!sb) { try { await withTimeout(loadSb(), 8000); } catch {} }   // the start may have timed out
+    if (!sb) throw new Error("offline");
+    const email = loginEmail($("u").value);
+    const { data, error } = await withTimeout(sb.auth.signInWithPassword({ email, password: $("p").value }), 10000);
+    if (error) { showLogin("Forkert brugernavn eller kode"); return; }
+    me = await withTimeout(fetchMe(data.user.id), 8000);
+    setDrinks(await withTimeout(fetchDrinks(), 8000));
+    $("p").value = "";
+    showApp(false);
+  } catch (err) {
+    showLogin(err.message === "offline" || err.message === "timeout" ? "Ingen forbindelse. Prøv igen, når du har net." : "Kunne ikke logge ind. Prøv igen.");
+  }
+});
+
+$("logout").addEventListener("click", async () => {
+  // Only this device: the staff share one login, and Christian's account is used by his other sites too.
+  try { if (sb) await sb.auth.signOut({ scope: "local" }); } catch {}
+  localStorage.removeItem("heidis-auth");
+  localStorage.removeItem(ME_KEY); localStorage.removeItem(CACHE_KEY);
+  duelLeave(true);
+  me = null; $("who").textContent = ""; $("add").hidden = true; hideUndo();
+  if ($("edit").open) $("edit").close();
+  showLogin();
+});
+
+// ---- update check ----
+// A home-screen web app resumes instead of reloading, so it can keep an old version.
+// When the app comes back on screen, fetch the page fresh and reload if the version changed
+// (at most once a minute; never while the edit form is open).
+const APP_VERSION = document.querySelector('meta[name="app-version"]').content;
+let lastCheck = 0, updatePending = false;
+async function checkForUpdate() {
+  if (Date.now() - lastCheck < 60000 || !navigator.onLine) return;
+  lastCheck = Date.now();
+  try {
+    const res = await fetch(location.pathname + "?check=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) return;
+    const m = (await res.text()).match(/<meta name="app-version" content="([^"]+)">/);
+    if (m && m[1] !== APP_VERSION) updatePending = true;
+  } catch { return; }
+  if (updatePending && !$("edit").open && !duelActive()) location.reload();
+}
+// Also fetch the drink list fresh on comeback, so an admin's changes show without a reload.
+// Only redraws when something actually changed (a redraw turns the card back to its front).
+let lastDrinkCheck = 0;
+async function refreshDrinks() {
+  if (!sb || !me || $("app").hidden || $("app").dataset.offline || $("edit").open || duelActive()) return;
+  if (Date.now() - lastDrinkCheck < 60000 || !navigator.onLine) return;
+  lastDrinkCheck = Date.now();
+  try {
+    const before = localStorage.getItem(CACHE_KEY);
+    const rows = await fetchDrinks();
+    if (JSON.stringify(rows) === before) return;
+    const was = cat;
+    setDrinks(rows);
+    if (cat !== was) { start(); renderBook(); } else refreshQueue();
+    if (!$("pick").hidden) renderPicker();
+  } catch { /* no signal or session gone: keep what is shown */ }
+}
+function onComeback() { checkForUpdate(); refreshDrinks(); }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") onComeback(); });
+window.addEventListener("pageshow", e => { if (e.persisted) onComeback(); });
+$("edit").addEventListener("close", () => { if (updatePending) location.reload(); });
+
+// ---- start ----
+// Every network step has a time limit; a timeout falls back to the saved copy (or the login with a message).
+(async () => {
+  let netFail = false;
+  try { await withTimeout(loadSb(), 6000); } catch { netFail = true; }
+  const cached = readJson(CACHE_KEY, null), cachedMe = readJson(ME_KEY, null);
+  let session = null;
+  if (sb) { try { session = (await withTimeout(sb.auth.getSession(), 6000)).data.session; } catch { netFail = true; } }
+  if (session) {
+    try {
+      me = await withTimeout(fetchMe(session.user.id), 8000);
+      setDrinks(await withTimeout(fetchDrinks(), 8000));
+      showApp(false); return;
+    } catch {
+      netFail = true;   // no signal (or the server is away): fall back to the last copy below
+    }
+  }
+  if ((session || netFail) && cached && cachedMe) { me = cachedMe; setDrinks(cached); showApp(true); return; }
+  showLogin(netFail ? "Ingen forbindelse. Prøv igen, når du har net." : "");
+})();
+</script>
+</body>
+</html>
