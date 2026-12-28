@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<meta name="app-version" content="dd3e171ff635">
+<meta name="app-version" content="a677f7b0cc9e">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Heidi's drinks</title>
 <link rel="icon" href="icons/icon-192.png">
@@ -180,7 +180,7 @@
   .opts button { min-height:54px; font-size:16px; }
   .ing button.ok, .opts button.ok { background:#163d1c; border-color:#3fbf5a; color:#bff5c8; }
   .ing button.bad, .opts button.bad { background:#4a1210; border-color:#ff5a48; color:#ffc9c2; }
-  .ing button.miss { border:2px dashed #3fbf5a; color:#bff5c8; }
+  .ing button.miss { border:2px dashed #ff5a48; color:#ffc9c2; }
   .ing button:disabled, .opts button:disabled { cursor:default; }
   .fb { text-align:center; font-size:18px; font-weight:800; margin-top:12px; }
   .fb small { display:block; font-size:13px; font-weight:500; color:var(--mut); margin-top:3px; }
@@ -436,6 +436,8 @@ function setMode(which, on) {
   localStorage.setItem(MODES_KEY, JSON.stringify(modes));
   drawModes(); show();
 }
+// What was missed and what was wrong, by name, under the answer (quiz and duel).
+const slips = (missed, wrong) => (missed.length ? "<small>Du manglede: " + missed.map(esc).join(", ") + "</small>" : "") + (wrong.length ? "<small>Forkert: " + wrong.map(esc).join(", ") + "</small>" : "");
 const isBuild = d => modes.build && d.i.length > 0 && (!modes.card || turn % 2 === 1);
 function stage(build) { $("scene").hidden = build; $("btns").hidden = build; $("build").hidden = !build; if (!build) B = null; }
 function showBuild(d) {
@@ -445,15 +447,15 @@ function showBuild(d) {
     '<div id="b-foot"><button class="dbtn" id="b-answer" disabled>Svar</button></div></div>';
 }
 function answerBuild() {
-  const right = new Set(B.d.i.map(norm)); let ok = true, missed = false;
+  const right = new Set(B.d.i.map(norm)), missed = [], wrong = [];
   $("build").querySelectorAll("[data-k]").forEach(b => {
     const isRight = right.has(norm(B.opts[+b.dataset.k])), on = B.picked.has(+b.dataset.k);
     b.disabled = true; b.classList.remove("on");
-    if (on) b.classList.add(isRight ? "ok" : "bad"); else if (isRight) { b.classList.add("miss"); missed = true; }
-    if (on !== isRight) ok = false;
+    if (on) b.classList.add(isRight ? "ok" : "bad"); else if (isRight) b.classList.add("miss");
+    if (on !== isRight) (on ? wrong : missed).push(B.opts[+b.dataset.k]);
   });
-  B.ok = ok;
-  $("b-foot").innerHTML = '<div class="fb">' + (ok ? "Rigtigt!" : "Ikke helt. Den kommer igen.") + (missed ? "<small>Stiplet grøn kant = manglede</small>" : "") + '</div>' + kv("Sådan", B.d.m) + kv("Glas", B.d.g) +
+  const ok = B.ok = !missed.length && !wrong.length;
+  $("b-foot").innerHTML = '<div class="fb">' + (ok ? "Rigtigt!" : "Ikke helt. Den kommer igen.") + slips(missed, wrong) + '</div>' + kv("Sådan", B.d.m) + kv("Glas", B.d.g) +
     '<button class="dbtn" id="b-next">Næste</button>';
 }
 $("build").addEventListener("click", e => {
@@ -849,7 +851,7 @@ function duelAnswer(choice) {
   const secs = Math.min(DUEL_SECS, (Date.now() - D.qStart) / 1000);
   D.time += secs;
   const bonus = Math.max(0, Math.round(50 * (1 - secs / DUEL_SECS)));
-  let pts = 0, ok = false, missed = false;
+  let pts = 0, ok = false; const missed = [], wrongs = [];
   if (q.type === "build") {
     const right = new Set(d.i.map(norm));
     let hits = 0, wrong = 0;
@@ -859,7 +861,8 @@ function duelAnswer(choice) {
     $("d-q").querySelectorAll("[data-ing]").forEach(b => {
       const k = +b.dataset.ing, isRight = right.has(norm(q.opts[k])), on = D.picked.has(k);
       b.disabled = true; b.classList.remove("on");
-      if (on) b.classList.add(isRight ? "ok" : "bad"); else if (isRight) { b.classList.add("miss"); missed = true; }
+      if (on) b.classList.add(isRight ? "ok" : "bad"); else if (isRight) b.classList.add("miss");
+      if (on !== isRight) (on ? wrongs : missed).push(q.opts[k]);
     });
     $("d-submit").remove();
   } else {
@@ -873,7 +876,7 @@ function duelAnswer(choice) {
   D.score += pts; D.results.push({ id: d.id, ok, pts });
   const last = D.i + 1 >= D.qs.length;
   $("d-fb").innerHTML = '<div class="fb">' + (ok ? "Rigtigt! +" + pts : choice === null && !D.picked.size ? "Tiden løb ud" + (pts ? " +" + pts : "") : (pts ? "Delvist rigtigt +" + pts : "Forkert")) +
-    (q.type === "build" ? (missed ? "<small>Stiplet grøn kant = manglede</small>" : "") : "<small>" + esc(d.n) + "</small>") + '</div>' +
+    (q.type === "build" ? slips(missed, wrongs) : "<small>" + esc(d.n) + "</small>") + '</div>' +
     '<button class="dbtn" data-act="next">' + (last ? "Se resultatet" : "Næste") + '</button>';
   D.i++; duelSendProg(); D.i--;
   duelPlayHead();
